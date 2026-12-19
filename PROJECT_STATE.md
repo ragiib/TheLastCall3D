@@ -46,8 +46,11 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 | Objectives | Implemented, untested | `Assets/_Project/Scripts/UI/ObjectiveHints.cs` |
 | Final phone | Implemented, untested | `Assets/_Project/Scripts/Interaction/PhoneProp.cs`, `ProceduralSounds.PhoneRing` |
 | Endings | Implemented, untested | `Assets/_Project/Scripts/UI/FinalChoiceUI.cs`, `Core/GameFlow.cs` |
-| Post processing | Implemented, untested | `House_VolumeProfile.asset` via `FinalizeTestGame` |
+| Post processing | Implemented, untested | `House_VolumeProfile.asset` + `PC_Renderer` SSAO via `ArtStep7EffectsAndPost` |
 | Windows build | Implemented, untested | `TheLastCall/Build Windows Game` menu item |
+| Art pass | Implemented, untested | `Assets/_Project/Scripts/Editor/Art/` (Steps 0–7 + Run All, procedural CC0 fallback + `DOWNLOADS_TODO.md`) |
+| Lightmaps | Implemented, untested | `ArtStep5LightingSetup.cs`, `ArtStep6BakeLighting.cs` (CPU progressive, 1024 max, 2 LightProbeGroups, 4 ReflectionProbes) |
+| Effects | Implemented, untested | `RainFollower.cs`, `Art_Rain`, `Art_Dust_*`, `Art_MoonShaft_*`, `Art_WindowGlass_*` |
 
 ## Open Bugs
 
