@@ -16,6 +16,7 @@ namespace TheLastCall.Audio
         private static AudioClip _entityStep;
         private static AudioClip _heartbeat;
         private static AudioClip _lowDrone;
+        private static AudioClip _phoneRing;
 
         public static AudioClip RainLoop
         {
@@ -110,6 +111,18 @@ namespace TheLastCall.Audio
                     _lowDrone = CreateLowDrone();
                 }
                 return _lowDrone;
+            }
+        }
+
+        public static AudioClip PhoneRing
+        {
+            get
+            {
+                if (_phoneRing == null)
+                {
+                    _phoneRing = CreatePhoneRing();
+                }
+                return _phoneRing;
             }
         }
 
@@ -525,6 +538,32 @@ namespace TheLastCall.Audio
 
             Normalize(samples, 0.55f);
             return BuildClip("Placeholder_LowDrone", samples);
+        }
+
+        private static AudioClip CreatePhoneRing()
+        {
+            // Classic two-tone landline ring (440 + 480 Hz) with 18 Hz mechanical Warble, 2 s on / 2 s silent.
+            const float duration = 4.0f;
+            int sampleCount = Mathf.RoundToInt(duration * SampleRate);
+            float[] samples = new float[sampleCount];
+
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = i / (float)SampleRate;
+                if (t > 1.85f)
+                {
+                    samples[i] = 0.0f;
+                    continue;
+                }
+
+                float env = Mathf.Clamp01(t / 0.015f) * Mathf.Clamp01((1.85f - t) / 0.04f);
+                float warble = 0.55f + (0.45f * Mathf.Sin(2.0f * Mathf.PI * 18.0f * t));
+                float tone = (Mathf.Sin(2.0f * Mathf.PI * 440.0f * t) + Mathf.Sin(2.0f * Mathf.PI * 480.0f * t)) * 0.5f;
+                samples[i] = tone * warble * env;
+            }
+
+            Normalize(samples, 0.72f);
+            return BuildClip("Placeholder_PhoneRing", samples);
         }
 
         private static void Normalize(float[] samples, float targetPeak)

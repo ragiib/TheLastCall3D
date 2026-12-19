@@ -1,3 +1,4 @@
+using TheLastCall.Story;
 using TheLastCall.UI;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace TheLastCall.Interaction
         [TextArea(2, 5)]
         [SerializeField] private string subtitleText = "[PLACEHOLDER] Inspection text.";
         [SerializeField] private float duration = 3.5f;
+        [SerializeField] private string flagToSet;
 
         public bool CanInteract => true;
 
@@ -21,6 +23,11 @@ namespace TheLastCall.Interaction
 
         public void Interact(InteractionController interactor)
         {
+            if (!string.IsNullOrEmpty(flagToSet) && StoryState.Instance != null)
+            {
+                StoryState.Instance.SetFlag(flagToSet);
+            }
+
             if (SubtitleSystem.Instance != null)
             {
                 SubtitleSystem.Instance.Show(speaker, subtitleText, duration);

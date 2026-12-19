@@ -42,6 +42,12 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 | Tension system | Implemented, untested | `Assets/_Project/Scripts/Core/TensionSystem.cs`, `UI/TensionOverlay.cs`, `UI/ScreenFader.cs` |
 | Checkpoints | Implemented, untested | `Assets/_Project/Scripts/Core/CheckpointSystem.cs`, `CheckpointZone.cs` |
 | Heartbeat/drone audio | Implemented, untested | `ProceduralSounds.Heartbeat`, `ProceduralSounds.LowDrone`, `ProceduralSounds.EntityStep` |
+| Title/GameFlow | Implemented, untested | `Assets/_Project/Scripts/UI/TitleScreen.cs`, `Core/GameFlow.cs` |
+| Objectives | Implemented, untested | `Assets/_Project/Scripts/UI/ObjectiveHints.cs` |
+| Final phone | Implemented, untested | `Assets/_Project/Scripts/Interaction/PhoneProp.cs`, `ProceduralSounds.PhoneRing` |
+| Endings | Implemented, untested | `Assets/_Project/Scripts/UI/FinalChoiceUI.cs`, `Core/GameFlow.cs` |
+| Post processing | Implemented, untested | `House_VolumeProfile.asset` via `FinalizeTestGame` |
+| Windows build | Implemented, untested | `TheLastCall/Build Windows Game` menu item |
 
 ## Open Bugs
 
