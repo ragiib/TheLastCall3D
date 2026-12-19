@@ -33,6 +33,10 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 | Debug overlay | Verified | `Assets/_Project/Scripts/Core/DebugOverlay.cs` |
 | Footsteps | Implemented, untested | `Assets/_Project/Scripts/Player/FootstepSystem.cs` |
 | Weather | Implemented, untested | `Assets/_Project/Scripts/Audio/WeatherSystem.cs` |
+| House Ch1 blockout | Implemented, untested | `Assets/_Project/Scripts/Editor/HouseBuilder.cs`, `House_Ch1.unity` |
+| Opening sequence | Implemented, untested | `Assets/_Project/Scripts/Core/SequenceRunner.cs`, `SequenceTrigger.cs` |
+| Subtitle system | Implemented, untested | `Assets/_Project/Scripts/UI/SubtitleSystem.cs` |
+| WorldStateObject | Implemented, untested | `Assets/_Project/Scripts/Story/WorldStateObject.cs` |
 
 ## Open Bugs
 
