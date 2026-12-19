@@ -15,6 +15,12 @@ namespace TheLastCall.EditorTools
         [MenuItem("TheLastCall/Build Test Controller Scene")]
         public static void BuildTestControllerScene()
         {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogWarning("Stop Play mode before running this menu item.");
+                return;
+            }
+
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
                 return;

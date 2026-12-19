@@ -18,8 +18,8 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 
 | System | Status | Notes |
 | --- | --- | --- |
-| Player controller | Implemented, untested | `Assets/_Project/Scripts/Player/FirstPersonController.cs` |
-| Interaction | Specified only | |
+| Player controller | Verified | `Assets/_Project/Scripts/Player/FirstPersonController.cs` |
+| Interaction | Implemented, untested | `Assets/_Project/Scripts/Interaction/` |
 | StoryState | Specified only | |
 | Inventory/Evidence | Specified only | |
 | Dialogue | Specified only | |
