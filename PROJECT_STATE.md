@@ -19,9 +19,9 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 | System | Status | Notes |
 | --- | --- | --- |
 | Player controller | Verified | `Assets/_Project/Scripts/Player/FirstPersonController.cs` |
-| Interaction | Implemented, untested | `Assets/_Project/Scripts/Interaction/` |
-| StoryState | Specified only | |
-| Inventory/Evidence | Specified only | |
+| Interaction | Verified | `Assets/_Project/Scripts/Interaction/` |
+| StoryState | Implemented, untested | `Assets/_Project/Scripts/Story/` |
+| Inventory/Evidence | Implemented, untested | Basic inventory & pickup (`Assets/_Project/Scripts/Interaction/`) |
 | Dialogue | Specified only | |
 | Event Director | Specified only | |
 | Audio Manager | Specified only | |
@@ -29,6 +29,8 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 | Hiding | Specified only | |
 | Puzzles | Specified only | |
 | Save system | Specified only | |
+| Flashlight | Implemented, untested | `Assets/_Project/Scripts/Player/Flashlight.cs` |
+| Debug overlay | Implemented, untested | `Assets/_Project/Scripts/Core/DebugOverlay.cs` |
 
 ## Open Bugs
 

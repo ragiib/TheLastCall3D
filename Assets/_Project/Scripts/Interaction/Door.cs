@@ -1,3 +1,4 @@
+using TheLastCall.Story;
 using UnityEngine;
 
 namespace TheLastCall.Interaction
@@ -9,6 +10,10 @@ namespace TheLastCall.Interaction
         [SerializeField] private float speed = 3.0f;
         [SerializeField] private bool isLocked;
         [SerializeField] private string lockedMessage = "It's locked.";
+
+        [Header("Key Settings")]
+        [SerializeField] private ItemData requiredItem;
+        [SerializeField] private string unlockFlag;
 
         public bool IsOpen { get; private set; }
 
@@ -42,7 +47,7 @@ namespace TheLastCall.Interaction
         {
             if (isLocked)
             {
-                return lockedMessage;
+                return CanUnlockWith(Inventory.Active) ? "Unlock door" : lockedMessage;
             }
 
             return IsOpen ? "Close door" : "Open door";
@@ -52,6 +57,15 @@ namespace TheLastCall.Interaction
         {
             if (isLocked)
             {
+                Inventory inventory = interactor != null ? interactor.GetComponentInParent<Inventory>() : null;
+                if (CanUnlockWith(inventory))
+                {
+                    Unlock();
+                    if (!string.IsNullOrEmpty(unlockFlag) && StoryState.Instance != null)
+                    {
+                        StoryState.Instance.SetFlag(unlockFlag);
+                    }
+                }
                 return;
             }
 
@@ -66,6 +80,11 @@ namespace TheLastCall.Interaction
         public void Lock()
         {
             isLocked = true;
+        }
+
+        private bool CanUnlockWith(Inventory inventory)
+        {
+            return isLocked && requiredItem != null && inventory != null && inventory.Has(requiredItem);
         }
     }
 }

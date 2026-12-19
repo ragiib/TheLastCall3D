@@ -1,0 +1,153 @@
+using System.Collections.Generic;
+using System.Text;
+using TheLastCall.Interaction;
+using TheLastCall.Story;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace TheLastCall.Core
+{
+    public class DebugOverlay : MonoBehaviour
+    {
+        private InputActionMap _inputActions;
+        private InputAction _toggleAction;
+        private Inventory _inventory;
+
+        private readonly StringBuilder _builder = new StringBuilder(256);
+        private bool _isVisible;
+        private float _smoothedFps;
+
+        private GUIStyle _boxStyle;
+        private GUIStyle _textStyle;
+
+        private void Awake()
+        {
+            _inventory = GetComponent<Inventory>();
+
+            _inputActions = new InputActionMap("DebugOverlay");
+            _toggleAction = _inputActions.AddAction("Toggle", InputActionType.Button);
+            _toggleAction.AddBinding("<Keyboard>/f1");
+        }
+
+        private void OnEnable()
+        {
+            _inputActions?.Enable();
+        }
+
+        private void OnDisable()
+        {
+            _inputActions?.Disable();
+        }
+
+        private void OnDestroy()
+        {
+            _inputActions?.Dispose();
+        }
+
+        private void Update()
+        {
+            if (Time.unscaledDeltaTime > 0.0f)
+            {
+                float instantFps = 1.0f / Time.unscaledDeltaTime;
+                _smoothedFps = _smoothedFps <= 0.0f
+                    ? instantFps
+                    : Mathf.Lerp(_smoothedFps, instantFps, 0.1f);
+            }
+
+            if (_toggleAction.WasPressedThisFrame())
+            {
+                _isVisible = !_isVisible;
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (!_isVisible)
+            {
+                return;
+            }
+
+            EnsureStyles();
+
+            _builder.Clear();
+            _builder.Append("FPS: ").AppendLine(Mathf.RoundToInt(_smoothedFps).ToString());
+            _builder.AppendLine();
+
+            _builder.AppendLine("StoryState Flags:");
+            if (StoryState.Instance != null)
+            {
+                IReadOnlyCollection<string> flags = StoryState.Instance.GetAllFlags();
+                if (flags.Count == 0)
+                {
+                    _builder.AppendLine("  (none)");
+                }
+                else
+                {
+                    foreach (string flag in flags)
+                    {
+                        _builder.Append("  - ").AppendLine(flag);
+                    }
+                }
+            }
+            else
+            {
+                _builder.AppendLine("  (StoryState not initialized)");
+            }
+
+            _builder.AppendLine();
+            _builder.AppendLine("Inventory:");
+            if (_inventory != null)
+            {
+                IReadOnlyList<ItemData> items = _inventory.Items;
+                if (items.Count == 0)
+                {
+                    _builder.AppendLine("  (empty)");
+                }
+                else
+                {
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        _builder.Append("  - ").AppendLine(items[i] != null ? items[i].DisplayName : "(null)");
+                    }
+                }
+            }
+            else
+            {
+                _builder.AppendLine("  (no Inventory component)");
+            }
+
+            string text = _builder.ToString();
+            Vector2 size = _textStyle.CalcSize(new GUIContent(text));
+            float padding = 10.0f;
+            Rect rect = new Rect(10.0f, 10.0f, Mathf.Max(200.0f, size.x + (padding * 2.0f)), size.y + (padding * 2.0f));
+
+            GUI.Box(rect, GUIContent.none, _boxStyle);
+            Rect labelRect = new Rect(rect.x + padding, rect.y + padding, rect.width - (padding * 2.0f), rect.height - (padding * 2.0f));
+            GUI.Label(labelRect, text, _textStyle);
+        }
+
+        private void EnsureStyles()
+        {
+            if (_boxStyle == null)
+            {
+                Texture2D bgTex = new Texture2D(1, 1);
+                bgTex.SetPixel(0, 0, new Color(0.0f, 0.0f, 0.0f, 0.7f));
+                bgTex.Apply();
+
+                _boxStyle = new GUIStyle(GUI.skin.box);
+                _boxStyle.normal.background = bgTex;
+            }
+
+            if (_textStyle == null)
+            {
+                _textStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 12,
+                    alignment = TextAnchor.UpperLeft,
+                    wordWrap = false
+                };
+                _textStyle.normal.textColor = new Color(0.92f, 0.96f, 0.92f, 1.0f);
+            }
+        }
+    }
+}
