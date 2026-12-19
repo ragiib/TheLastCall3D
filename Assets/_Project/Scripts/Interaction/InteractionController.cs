@@ -13,16 +13,22 @@ namespace TheLastCall.Interaction
         [SerializeField] private LayerMask interactMask = ~0;
 
         [Header("HUD")]
-        [SerializeField] private float crosshairSize = 6.0f;
+        [SerializeField] private float crosshairHeightFraction = 0.007f;
+        [SerializeField] private float minCrosshairSize = 4.0f;
+        [Range(0.0f, 1.0f)]
+        [SerializeField] private float crosshairAlpha = 0.85f;
         [SerializeField] private float promptOffsetY = 24.0f;
         [SerializeField] private int promptFontSize = 18;
 
         public IInteractable CurrentTarget { get; private set; }
 
+        private const int CrosshairTextureSize = 32;
+
         private readonly RaycastHit[] _raycastHits = new RaycastHit[16];
 
         private InputActionMap _inputActions;
         private InputAction _interactAction;
+        private Texture2D _crosshairTexture;
         private GUIStyle _promptStyle;
         private GUIStyle _promptShadowStyle;
 
@@ -57,6 +63,12 @@ namespace TheLastCall.Interaction
         private void OnDestroy()
         {
             _inputActions?.Dispose();
+
+            if (_crosshairTexture != null)
+            {
+                Destroy(_crosshairTexture);
+                _crosshairTexture = null;
+            }
         }
 
         private void Update()
@@ -116,16 +128,22 @@ namespace TheLastCall.Interaction
             }
 
             EnsureStyles();
+            EnsureCrosshairTexture();
 
             float centerX = Screen.width * 0.5f;
             float centerY = Screen.height * 0.5f;
+            float dotSize = Mathf.Max(minCrosshairSize, Screen.height * crosshairHeightFraction);
 
             Rect dotRect = new Rect(
-                centerX - (crosshairSize * 0.5f),
-                centerY - (crosshairSize * 0.5f),
-                crosshairSize,
-                crosshairSize);
-            GUI.DrawTexture(dotRect, Texture2D.whiteTexture);
+                centerX - (dotSize * 0.5f),
+                centerY - (dotSize * 0.5f),
+                dotSize,
+                dotSize);
+
+            Color previousColor = GUI.color;
+            GUI.color = new Color(1.0f, 1.0f, 1.0f, crosshairAlpha);
+            GUI.DrawTexture(dotRect, _crosshairTexture, ScaleMode.ScaleToFit, true);
+            GUI.color = previousColor;
 
             if (CurrentTarget == null || !CurrentTarget.CanInteract)
             {
@@ -148,6 +166,43 @@ namespace TheLastCall.Interaction
 
             GUI.Label(shadowRect, promptText, _promptShadowStyle);
             GUI.Label(labelRect, promptText, _promptStyle);
+        }
+
+        private void EnsureCrosshairTexture()
+        {
+            if (_crosshairTexture != null)
+            {
+                return;
+            }
+
+            _crosshairTexture = new Texture2D(CrosshairTextureSize, CrosshairTextureSize, TextureFormat.RGBA32, false)
+            {
+                name = "CrosshairDot_Generated",
+                hideFlags = HideFlags.HideAndDontSave,
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp
+            };
+
+            float center = (CrosshairTextureSize - 1) * 0.5f;
+            float innerRadius = CrosshairTextureSize * 0.34f;
+            float outerRadius = CrosshairTextureSize * 0.46f;
+            Color32[] pixels = new Color32[CrosshairTextureSize * CrosshairTextureSize];
+
+            for (int y = 0; y < CrosshairTextureSize; y++)
+            {
+                for (int x = 0; x < CrosshairTextureSize; x++)
+                {
+                    float dx = x - center;
+                    float dy = y - center;
+                    float dist = Mathf.Sqrt((dx * dx) + (dy * dy));
+                    float t = Mathf.Clamp01(Mathf.InverseLerp(outerRadius, innerRadius, dist));
+                    float alpha = t * t * (3.0f - (2.0f * t));
+                    pixels[(y * CrosshairTextureSize) + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255.0f));
+                }
+            }
+
+            _crosshairTexture.SetPixels32(pixels);
+            _crosshairTexture.Apply(false, true);
         }
 
         private void EnsureStyles()

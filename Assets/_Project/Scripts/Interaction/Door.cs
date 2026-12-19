@@ -8,8 +8,10 @@ namespace TheLastCall.Interaction
         [Header("Door Settings")]
         [SerializeField] private float openAngle = 100.0f;
         [SerializeField] private float speed = 3.0f;
+        [SerializeField] private bool startOpen;
         [SerializeField] private bool isLocked;
         [SerializeField] private string lockedMessage = "It's locked.";
+        [SerializeField] private float slamDuration = 0.15f;
 
         [Header("Key Settings")]
         [SerializeField] private ItemData requiredItem;
@@ -21,14 +23,41 @@ namespace TheLastCall.Interaction
         public bool CanInteract => true;
 
         private Quaternion _closedRotation;
+        private bool _hasClosedRotation;
+        private bool _isSlamming;
+        private float _slamElapsed;
+        private Quaternion _slamStartRotation;
 
         private void Awake()
         {
-            _closedRotation = transform.localRotation;
+            EnsureClosedRotation();
+        }
+
+        private void Start()
+        {
+            if (startOpen)
+            {
+                SetOpenInstant(true);
+            }
         }
 
         private void Update()
         {
+            if (_isSlamming)
+            {
+                _slamElapsed += Time.deltaTime;
+                float progress = Mathf.Clamp01(_slamElapsed / Mathf.Max(0.01f, slamDuration));
+                float eased = progress * progress;
+                transform.localRotation = Quaternion.Slerp(_slamStartRotation, _closedRotation, eased);
+
+                if (progress >= 1.0f)
+                {
+                    _isSlamming = false;
+                    transform.localRotation = _closedRotation;
+                }
+                return;
+            }
+
             Quaternion targetRotation = IsOpen
                 ? _closedRotation * Quaternion.Euler(0.0f, openAngle, 0.0f)
                 : _closedRotation;
@@ -80,6 +109,45 @@ namespace TheLastCall.Interaction
         public void Lock()
         {
             isLocked = true;
+        }
+
+        public void SetOpenInstant(bool open)
+        {
+            EnsureClosedRotation();
+            _isSlamming = false;
+            IsOpen = open;
+            transform.localRotation = open
+                ? _closedRotation * Quaternion.Euler(0.0f, openAngle, 0.0f)
+                : _closedRotation;
+        }
+
+        public void SlamShut()
+        {
+            EnsureClosedRotation();
+            isLocked = true;
+            requiredItem = null;
+            lockedMessage = "It won't open.";
+            IsOpen = false;
+
+            if (Quaternion.Angle(transform.localRotation, _closedRotation) <= 0.5f)
+            {
+                _isSlamming = false;
+                transform.localRotation = _closedRotation;
+                return;
+            }
+
+            _slamStartRotation = transform.localRotation;
+            _slamElapsed = 0.0f;
+            _isSlamming = true;
+        }
+
+        private void EnsureClosedRotation()
+        {
+            if (!_hasClosedRotation)
+            {
+                _closedRotation = transform.localRotation;
+                _hasClosedRotation = true;
+            }
         }
 
         private bool CanUnlockWith(Inventory inventory)

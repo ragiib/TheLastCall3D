@@ -9,11 +9,16 @@ namespace TheLastCall.Core
 {
     public class DebugOverlay : MonoBehaviour
     {
+        private const int MaxRecentMessages = 8;
+
         private InputActionMap _inputActions;
         private InputAction _toggleAction;
         private Inventory _inventory;
 
-        private readonly StringBuilder _builder = new StringBuilder(256);
+        private readonly StringBuilder _builder = new StringBuilder(512);
+        private readonly Queue<string> _recentMessages = new Queue<string>(MaxRecentMessages);
+        private readonly object _logLock = new object();
+
         private bool _isVisible;
         private float _smoothedFps;
 
@@ -32,16 +37,41 @@ namespace TheLastCall.Core
         private void OnEnable()
         {
             _inputActions?.Enable();
+            Application.logMessageReceived += HandleLogMessage;
         }
 
         private void OnDisable()
         {
             _inputActions?.Disable();
+            Application.logMessageReceived -= HandleLogMessage;
         }
 
         private void OnDestroy()
         {
             _inputActions?.Dispose();
+        }
+
+        private void HandleLogMessage(string condition, string stackTrace, LogType type)
+        {
+            if (string.IsNullOrEmpty(condition))
+            {
+                return;
+            }
+
+            if (!condition.StartsWith("[EventDirector]") && !condition.StartsWith("[Trigger]"))
+            {
+                return;
+            }
+
+            lock (_logLock)
+            {
+                if (_recentMessages.Count >= MaxRecentMessages)
+                {
+                    _recentMessages.Dequeue();
+                }
+
+                _recentMessages.Enqueue(condition);
+            }
         }
 
         private void Update()
@@ -116,10 +146,27 @@ namespace TheLastCall.Core
                 _builder.AppendLine("  (no Inventory component)");
             }
 
+            _builder.AppendLine();
+            _builder.AppendLine("Recent Events:");
+            lock (_logLock)
+            {
+                if (_recentMessages.Count == 0)
+                {
+                    _builder.AppendLine("  (none)");
+                }
+                else
+                {
+                    foreach (string msg in _recentMessages)
+                    {
+                        _builder.Append("  ").AppendLine(msg);
+                    }
+                }
+            }
+
             string text = _builder.ToString();
             Vector2 size = _textStyle.CalcSize(new GUIContent(text));
             float padding = 10.0f;
-            Rect rect = new Rect(10.0f, 10.0f, Mathf.Max(200.0f, size.x + (padding * 2.0f)), size.y + (padding * 2.0f));
+            Rect rect = new Rect(10.0f, 10.0f, Mathf.Max(260.0f, size.x + (padding * 2.0f)), size.y + (padding * 2.0f));
 
             GUI.Box(rect, GUIContent.none, _boxStyle);
             Rect labelRect = new Rect(rect.x + padding, rect.y + padding, rect.width - (padding * 2.0f), rect.height - (padding * 2.0f));
@@ -131,7 +178,7 @@ namespace TheLastCall.Core
             if (_boxStyle == null)
             {
                 Texture2D bgTex = new Texture2D(1, 1);
-                bgTex.SetPixel(0, 0, new Color(0.0f, 0.0f, 0.0f, 0.7f));
+                bgTex.SetPixel(0, 0, new Color(0.0f, 0.0f, 0.0f, 0.72f));
                 bgTex.Apply();
 
                 _boxStyle = new GUIStyle(GUI.skin.box);

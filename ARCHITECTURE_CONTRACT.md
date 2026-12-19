@@ -28,3 +28,6 @@ All future AI-written code in this project must follow these rules.
 
 7. **Task Reporting**
    - Every task must end with a short list of all files created or changed.
+
+8. **No Unity Type Name Collisions**
+   - Never give a class the same name as a Unity engine/editor type; avoid ambiguous references.

@@ -20,17 +20,19 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 | --- | --- | --- |
 | Player controller | Verified | `Assets/_Project/Scripts/Player/FirstPersonController.cs` |
 | Interaction | Verified | `Assets/_Project/Scripts/Interaction/` |
-| StoryState | Implemented, untested | `Assets/_Project/Scripts/Story/` |
-| Inventory/Evidence | Implemented, untested | Basic inventory & pickup (`Assets/_Project/Scripts/Interaction/`) |
+| StoryState | Verified | `Assets/_Project/Scripts/Story/` |
+| Inventory/Evidence | Verified | Basic inventory & pickup (`Assets/_Project/Scripts/Interaction/`) |
 | Dialogue | Specified only | |
-| Event Director | Specified only | |
-| Audio Manager | Specified only | |
+| Event Director | Implemented, untested | `Assets/_Project/Scripts/Core/EventDirector.cs`, `EventTriggerVolume.cs` |
+| Audio Manager | Implemented, untested | Placeholder procedural sounds (`Assets/_Project/Scripts/Audio/`) |
 | Enemy AI | Specified only | |
 | Hiding | Specified only | |
 | Puzzles | Specified only | |
 | Save system | Specified only | |
-| Flashlight | Implemented, untested | `Assets/_Project/Scripts/Player/Flashlight.cs` |
-| Debug overlay | Implemented, untested | `Assets/_Project/Scripts/Core/DebugOverlay.cs` |
+| Flashlight | Verified | `Assets/_Project/Scripts/Player/Flashlight.cs` |
+| Debug overlay | Verified | `Assets/_Project/Scripts/Core/DebugOverlay.cs` |
+| Footsteps | Implemented, untested | `Assets/_Project/Scripts/Player/FootstepSystem.cs` |
+| Weather | Implemented, untested | `Assets/_Project/Scripts/Audio/WeatherSystem.cs` |
 
 ## Open Bugs
 
