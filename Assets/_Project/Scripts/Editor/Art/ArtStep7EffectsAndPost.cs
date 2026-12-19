@@ -218,7 +218,7 @@ namespace TheLastCall.EditorTools.Art
             RenderSettings.fogDensity = 0.03f;
             RenderSettings.fogColor = new Color(0.035f, 0.05f, 0.08f, 1.0f);
 
-            QualitySettings.shadows = ShadowQuality.All;
+            QualitySettings.shadows = UnityEngine.ShadowQuality.All;
             QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
             QualitySettings.vSyncCount = 1;
             Application.targetFrameRate = 60;
