@@ -13,6 +13,9 @@ namespace TheLastCall.Audio
         private static AudioClip _doorCreak;
         private static AudioClip _doorSlam;
         private static AudioClip _distantThump;
+        private static AudioClip _entityStep;
+        private static AudioClip _heartbeat;
+        private static AudioClip _lowDrone;
 
         public static AudioClip RainLoop
         {
@@ -71,6 +74,42 @@ namespace TheLastCall.Audio
                     _distantThump = CreateDistantThump();
                 }
                 return _distantThump;
+            }
+        }
+
+        public static AudioClip EntityStep
+        {
+            get
+            {
+                if (_entityStep == null)
+                {
+                    _entityStep = CreateEntityStep();
+                }
+                return _entityStep;
+            }
+        }
+
+        public static AudioClip Heartbeat
+        {
+            get
+            {
+                if (_heartbeat == null)
+                {
+                    _heartbeat = CreateHeartbeat();
+                }
+                return _heartbeat;
+            }
+        }
+
+        public static AudioClip LowDrone
+        {
+            get
+            {
+                if (_lowDrone == null)
+                {
+                    _lowDrone = CreateLowDrone();
+                }
+                return _lowDrone;
             }
         }
 
@@ -382,6 +421,110 @@ namespace TheLastCall.Audio
 
             Normalize(samples, 0.85f);
             return BuildClip("Placeholder_DistantThump", samples);
+        }
+
+        private static AudioClip CreateEntityStep()
+        {
+            const float duration = 0.24f;
+            int sampleCount = Mathf.RoundToInt(duration * SampleRate);
+            float[] samples = new float[sampleCount];
+            System.Random rng = new System.Random(7007);
+
+            float phaseLow = 0.0f;
+            float phaseMid = 0.0f;
+            float lpHi = 0.0f;
+            float lpLo = 0.0f;
+            float aHi = OnePoleAlpha(900.0f);
+            float aLo = OnePoleAlpha(160.0f);
+
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = i / (float)SampleRate;
+                float u = i / (float)sampleCount;
+
+                // Heavier, lower-pitched stride than player footsteps, with 85-260 Hz punch for laptop speakers.
+                float fLow = Mathf.Lerp(118.0f, 64.0f, Mathf.Sqrt(u));
+                float fMid = Mathf.Lerp(240.0f, 110.0f, Mathf.Sqrt(u));
+                phaseLow += (2.0f * Mathf.PI * fLow) / SampleRate;
+                phaseMid += (2.0f * Mathf.PI * fMid) / SampleRate;
+
+                float attack = Mathf.Clamp01(t / 0.005f);
+                float body = (Mathf.Sin(phaseLow) * Mathf.Exp(-t * 16.0f)) + (Mathf.Sin(phaseMid) * Mathf.Exp(-t * 28.0f) * 0.55f);
+
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lpHi += aHi * (white - lpHi);
+                lpLo += aLo * (lpHi - lpLo);
+                float scuff = (lpHi - lpLo) * Mathf.Exp(-t * 36.0f) * 1.1f;
+
+                samples[i] = (body + scuff) * attack;
+            }
+
+            Normalize(samples, 0.85f);
+            return BuildClip("Placeholder_EntityStep", samples);
+        }
+
+        private static AudioClip CreateHeartbeat()
+        {
+            // ~1 s seamless double-thump ("lub-dub") with mid-low harmonics so it reads on laptop speakers.
+            const float duration = 1.0f;
+            int sampleCount = Mathf.RoundToInt(duration * SampleRate);
+            float[] samples = new float[sampleCount];
+
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = i / (float)SampleRate;
+                float lub = HeartbeatPulse(t, 0.06f, 0.11f, 88.0f, 140.0f, 1.0f);
+                float dub = HeartbeatPulse(t, 0.30f, 0.09f, 76.0f, 122.0f, 0.72f);
+                samples[i] = lub + dub;
+            }
+
+            Normalize(samples, 0.82f);
+            return BuildClip("Placeholder_Heartbeat", samples);
+        }
+
+        private static float HeartbeatPulse(float t, float start, float width, float freqLow, float freqHigh, float gain)
+        {
+            float dt = t - start;
+            if (dt < 0.0f || dt > width * 2.5f)
+            {
+                return 0.0f;
+            }
+
+            float attack = Mathf.Clamp01(dt / 0.012f);
+            float decay = Mathf.Exp(-dt / (width * 0.45f));
+            float env = attack * decay * gain;
+            float s = Mathf.Sin(2.0f * Mathf.PI * freqLow * dt) + (0.45f * Mathf.Sin(2.0f * Mathf.PI * freqHigh * dt));
+            return s * env;
+        }
+
+        private static AudioClip CreateLowDrone()
+        {
+            // 8 s seamless loop using detuned low sines with exact integer cycle counts.
+            const float duration = 8.0f;
+            int sampleCount = Mathf.RoundToInt(duration * SampleRate);
+            float[] samples = new float[sampleCount];
+
+            // Integer cycle counts over 8 s guarantee a click-free loop seam.
+            float f1 = 73.0f;     // 584 cycles
+            float f2 = 73.5f;     // 588 cycles (slow 0.5 Hz beating)
+            float f3 = 109.75f;   // 878 cycles (fifth harmonic for tension & speaker audibility)
+            float f4 = 110.25f;   // 882 cycles
+            float lfoFreq = 0.25f; // 2 cycles
+
+            for (int i = 0; i < sampleCount; i++)
+            {
+                float t = i / (float)SampleRate;
+                float lfo = 0.78f + (0.22f * Mathf.Sin(2.0f * Mathf.PI * lfoFreq * t));
+                float voice =
+                    (Mathf.Sin(2.0f * Mathf.PI * f1 * t) * 0.42f) +
+                    (Mathf.Sin(2.0f * Mathf.PI * f2 * t) * 0.38f) +
+                    (Mathf.Sin(2.0f * Mathf.PI * f3 * t) * 0.22f) +
+                    (Mathf.Sin(2.0f * Mathf.PI * f4 * t) * 0.18f);
+                samples[i] = voice * lfo;
+            }
+
+            Normalize(samples, 0.55f);
+            return BuildClip("Placeholder_LowDrone", samples);
         }
 
         private static void Normalize(float[] samples, float targetPeak)

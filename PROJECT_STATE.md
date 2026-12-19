@@ -37,6 +37,11 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 | Opening sequence | Implemented, untested | `Assets/_Project/Scripts/Core/SequenceRunner.cs`, `SequenceTrigger.cs` |
 | Subtitle system | Implemented, untested | `Assets/_Project/Scripts/UI/SubtitleSystem.cs` |
 | WorldStateObject | Implemented, untested | `Assets/_Project/Scripts/Story/WorldStateObject.cs` |
+| Enemy AI (Entity) | Implemented, untested | NavMesh baked by EntitySetup. (`Assets/_Project/Scripts/AI/`) |
+| Hiding system | Implemented, untested | `Assets/_Project/Scripts/Player/HidingController.cs`, `Interaction/HidingSpot.cs` |
+| Tension system | Implemented, untested | `Assets/_Project/Scripts/Core/TensionSystem.cs`, `UI/TensionOverlay.cs`, `UI/ScreenFader.cs` |
+| Checkpoints | Implemented, untested | `Assets/_Project/Scripts/Core/CheckpointSystem.cs`, `CheckpointZone.cs` |
+| Heartbeat/drone audio | Implemented, untested | `ProceduralSounds.Heartbeat`, `ProceduralSounds.LowDrone`, `ProceduralSounds.EntityStep` |
 
 ## Open Bugs
 

@@ -1,3 +1,4 @@
+using TheLastCall.Audio;
 using TheLastCall.Story;
 using UnityEngine;
 
@@ -18,6 +19,7 @@ namespace TheLastCall.Interaction
         [SerializeField] private string unlockFlag;
 
         public bool IsOpen { get; private set; }
+        public bool IsLocked => isLocked;
 
         // Keep CanInteract true while locked so InteractionController still displays lockedMessage.
         public bool CanInteract => true;
@@ -109,6 +111,21 @@ namespace TheLastCall.Interaction
         public void Lock()
         {
             isLocked = true;
+        }
+
+        public bool OpenForAI()
+        {
+            if (isLocked || IsOpen)
+            {
+                return false;
+            }
+
+            IsOpen = true;
+            if (GameAudio.Instance != null)
+            {
+                GameAudio.Instance.Play3D(GameAudio.Instance.DoorCreakClip, transform.position, 0.65f, 0.95f);
+            }
+            return true;
         }
 
         public void SetOpenInstant(bool open)
