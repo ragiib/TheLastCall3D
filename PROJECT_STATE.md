@@ -18,7 +18,7 @@ Allowed statuses: `Specified only`, `Implemented, untested`, `Verified`.
 
 | System | Status | Notes |
 | --- | --- | --- |
-| Player controller | Specified only | |
+| Player controller | Implemented, untested | `Assets/_Project/Scripts/Player/FirstPersonController.cs` |
 | Interaction | Specified only | |
 | StoryState | Specified only | |
 | Inventory/Evidence | Specified only | |
